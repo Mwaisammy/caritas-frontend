@@ -29,6 +29,9 @@ import {
 } from "../member-ui";
 import { getShareAccount } from "@/lib/server/shares-api";
 
+// This authenticated detail page depends on live, member-specific API data.
+export const instant = false;
+
 function InfoItem({
   icon: Icon,
   label,

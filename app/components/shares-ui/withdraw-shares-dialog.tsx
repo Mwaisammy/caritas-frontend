@@ -1,12 +1,12 @@
 "use client";
 
-import { CurrencyInput } from "@/components/currency-input";
-import { useActionState, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { LoaderCircle, ArrowUpFromLine } from "lucide-react";
+import {CurrencyInput} from "@/components/currency-input";
+import {useActionState, useRef, useState} from "react";
+import {useRouter} from "next/navigation";
+import {LoaderCircle, ArrowUpFromLine} from "lucide-react";
 
-import type { ShareActionState } from "@/app/dashboard/shares/actions";
-import { Button } from "@/components/ui/button";
+import type {ShareActionState} from "@/app/dashboard/shares/actions";
+import {Button} from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -17,17 +17,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Textarea } from "@/components/ui/textarea";
-import { ShareFeedback } from "./form-parts";
+import {Field, FieldError, FieldGroup, FieldLabel} from "@/components/ui/field";
+import {Textarea} from "@/components/ui/textarea";
+import {ShareFeedback} from "./form-parts";
+
+// TODO: implement so that an admin cannot withdraw more than required amount
+// TODO:  after withdrawing, we can make a receipt etc
 
 function formatWithdrawAmount(value: string) {
-  return `KES ${new Intl.NumberFormat("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value))}`;
+  return `KES ${new Intl.NumberFormat("en-KE", {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(Number(value))}`;
 }
 
 // WithdrawSharesDialog records a withdrawal while preserving uncertain requests for retry.
@@ -57,7 +55,7 @@ export function WithdrawSharesDialog({
       try {
         const result = await submitAction(previous, submission.current);
         if (result && !result.ok && previous?.ok === false && previous.retry)
-          return { ...result, retry: true };
+          return {...result, retry: true};
         if (result?.ok || (result && !result.retry)) submission.current = null;
         return result;
       } catch {

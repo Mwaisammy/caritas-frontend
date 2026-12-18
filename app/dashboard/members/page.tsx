@@ -1,5 +1,3 @@
-import Link from "next/link";
-import {cacheLife, cacheTag} from "next/cache";
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,21 +7,22 @@ import {
   UserPlus,
   UsersRound,
 } from "lucide-react";
+import Link from "next/link";
 
-import { GoApiError } from "@/lib/server/go-api";
-import { getMember, listMembers } from "@/lib/server/members-api";
-import type { Member, MemberStatus } from "@/lib/go-api-client";
-import { MEMBER_BRANCH_ID } from "./config";
-import { buttonClass, formatDate, MemberStatusBadge } from "./member-ui";
+import type {Member, MemberStatus} from "@/lib/go-api-client";
+import {GoApiError} from "@/lib/server/go-api";
+import {getMember, listMembers} from "@/lib/server/members-api";
+import {MEMBER_BRANCH_ID} from "./config";
+import {buttonClass, formatDate, MemberStatusBadge} from "./member-ui";
 
 const PAGE_SIZE = 12;
-const statuses: Array<{ value: "" | MemberStatus; label: string }> = [
-  { value: "", label: "All statuses" },
-  { value: "MEMBER_STATUS_PENDING", label: "Pending" },
-  { value: "MEMBER_STATUS_ACTIVE", label: "Active" },
-  { value: "MEMBER_STATUS_SUSPENDED", label: "Suspended" },
-  { value: "MEMBER_STATUS_CLOSED", label: "Closed" },
-  { value: "MEMBER_STATUS_REJECTED", label: "Rejected" },
+const statuses: Array<{value: "" | MemberStatus; label: string}> = [
+  {value: "", label: "All statuses"},
+  {value: "MEMBER_STATUS_PENDING", label: "Pending"},
+  {value: "MEMBER_STATUS_ACTIVE", label: "Active"},
+  {value: "MEMBER_STATUS_SUSPENDED", label: "Suspended"},
+  {value: "MEMBER_STATUS_CLOSED", label: "Closed"},
+  {value: "MEMBER_STATUS_REJECTED", label: "Rejected"},
 ];
 
 // loadMemberDirectory privately caches only this user's short-lived directory reads.
@@ -33,10 +32,6 @@ async function loadMemberDirectory(
   pageToken: string,
   status: MemberStatus | "",
 ) {
-  "use cache: private";
-  cacheLife({stale: 30, revalidate: 60, expire: 300});
-  cacheTag("member-directory");
-
   if (lookup) {
     const result = await getMember(
       lookupBy === "nationalId"
@@ -52,6 +47,7 @@ async function loadMemberDirectory(
     ...(pageToken ? {pageToken} : {}),
     ...(status ? {statusFilter: status} : {}),
   });
+
   return {
     members: result.members ?? [],
     nextPageToken: result.nextPageToken ?? "",
@@ -98,7 +94,8 @@ function initials(name?: string) {
     .toUpperCase();
 }
 
-function ErrorCard({ error }: { error: unknown }) {
+function ErrorCard({error}: {error: unknown}) {
+  console.log({error: `you got an error ${error}`});
   const reference = error instanceof GoApiError ? error.requestId : undefined;
   return (
     <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
@@ -138,8 +135,12 @@ export default async function MembersPage({
   const lookup = valueOf(query.lookup).trim();
   const lookupBy =
     valueOf(query.lookupBy) === "nationalId" ? "nationalId" : "memberNumber";
-  const invalidLookup = lookup && lookupBy === "memberNumber" &&
-    (!/^\d{1,19}$/.test(lookup) || BigInt(lookup) <= BigInt(0) || BigInt(lookup) > BigInt("9223372036854775807"));
+  const invalidLookup =
+    lookup &&
+    lookupBy === "memberNumber" &&
+    (!/^\d{1,19}$/.test(lookup) ||
+      BigInt(lookup) <= BigInt(0) ||
+      BigInt(lookup) > BigInt("9223372036854775807"));
 
   let members: Member[] = [];
   let nextPageToken = "";
@@ -154,7 +155,8 @@ export default async function MembersPage({
       ));
     }
   } catch (error) {
-    if (!(lookup && error instanceof GoApiError && error.status === 404)) loadError = error;
+    if (!(lookup && error instanceof GoApiError && error.status === 404))
+      loadError = error;
   }
   members.sort((a, b) =>
     a.memberNumber.localeCompare(b.memberNumber, undefined, {
@@ -260,7 +262,12 @@ export default async function MembersPage({
         </section>
 
         {invalidLookup ? (
-          <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Enter a valid positive whole member number.</p>
+          <p
+            role="alert"
+            className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
+          >
+            Enter a valid positive whole member number.
+          </p>
         ) : loadError ? (
           <ErrorCard error={loadError} />
         ) : (
@@ -396,7 +403,9 @@ export default async function MembersPage({
                   No members found
                 </h3>
                 <p className="mt-1 text-sm text-stone-500">
-                  {lookup ? `No member found with that ${lookupBy === "memberNumber" ? "member number" : "national ID"} in this branch.` : "Try another filter or register the first matching member."}
+                  {lookup
+                    ? `No member found with that ${lookupBy === "memberNumber" ? "member number" : "national ID"} in this branch.`
+                    : "Try another filter or register the first matching member."}
                 </p>
               </div>
             )}

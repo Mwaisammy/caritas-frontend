@@ -1,8 +1,8 @@
 "use client";
 
-import { CurrencyInput } from "@/components/currency-input";
-import { useRef, useState, useTransition } from "react";
-import { z } from "zod";
+import {CurrencyInput} from "@/components/currency-input";
+import {useRef, useState, useTransition} from "react";
+import {z} from "zod";
 import {
   loadCreditWorkspaceAction,
   manageCreditAction,
@@ -11,9 +11,9 @@ import type {
   CreditBalance as Credit,
   CreditOperation,
 } from "@/lib/go-api-client";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {Badge} from "@/components/ui/badge";
+import {Button} from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -35,14 +35,15 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Spinner } from "@/components/ui/spinner";
-import { formatLoanDate, formatLoanMoney } from "./loan-badges";
+import {Input} from "@/components/ui/input";
+import {Textarea} from "@/components/ui/textarea";
+import {ToggleGroup, ToggleGroupItem} from "@/components/ui/toggle-group";
+import {Spinner} from "@/components/ui/spinner";
+import {formatLoanDate, formatLoanMoney} from "./loan-badges";
 
 // CreditBalance exposes partial use and refund reservations beside their source credit.
 // Without this workspace, the old withdrawal button offers an operation with no approval or settlement history.
+// TODO-ENforce credit amounts
 export function CreditBalance({
   credits,
   loanId,
@@ -166,9 +167,7 @@ export function CreditBalance({
     <Card>
       <CardHeader>
         <CardTitle>Member credit</CardTitle>
-        <CardDescription>
-          Recorded member instruction required.
-        </CardDescription>
+        <CardDescription>Recorded member instruction required.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {credits.map((credit) => (
@@ -209,8 +208,8 @@ export function CreditBalance({
           <DialogHeader>
             <DialogTitle>Manage credit</DialogTitle>
             <DialogDescription>
-              Share transfers create purchases. Refunds reserve funds and require
-              another officer’s approval and verified payout.
+              Share transfers create purchases. Refunds reserve funds and
+              require another officer’s approval and verified payout.
             </DialogDescription>
           </DialogHeader>
           {feedback ? (
