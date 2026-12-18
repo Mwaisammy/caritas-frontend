@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import {redirect} from "next/navigation";
 
 // This redirect-only page has no UI for Instant Navigation to validate.
 export const instant = false;
