@@ -1,12 +1,11 @@
 import Link from "next/link";
-import {cacheLife, cacheTag} from "next/cache";
 
-import { ShareAccountList } from "@/app/components/shares-ui/share-account-list";
-import { ShareDirectoryHeader } from "@/app/components/shares-ui/share-directory-header";
-import type { ShareAccount, ShareAccountStatus } from "@/lib/go-api-client";
-import { GoApiError } from "@/lib/server/go-api";
-import { getShareAccount, listShareAccounts } from "@/lib/server/shares-api";
-import { SHARE_BRANCH_ID, SHARE_PAGE_SIZE } from "./config";
+import {ShareAccountList} from "@/app/components/shares-ui/share-account-list";
+import {ShareDirectoryHeader} from "@/app/components/shares-ui/share-directory-header";
+import type {ShareAccount, ShareAccountStatus} from "@/lib/go-api-client";
+import {GoApiError} from "@/lib/server/go-api";
+import {getShareAccount, listShareAccounts} from "@/lib/server/shares-api";
+import {SHARE_BRANCH_ID, SHARE_PAGE_SIZE} from "./config";
 
 const statuses: ShareAccountStatus[] = [
   "SHARE_ACCOUNT_STATUS_ACTIVE",
@@ -14,17 +13,16 @@ const statuses: ShareAccountStatus[] = [
   "SHARE_ACCOUNT_STATUS_CLOSED",
 ];
 
-// loadShareDirectory privately caches only this user's short-lived directory reads.
+// TODO-removed caching here because its conflicting with how next.js works
+// For example, caching is good, but caching so as to directly access request bound runtime APIS LIKE connection() is where the drift happens
+// Thus bringing errros
+
 async function loadShareDirectory(
   lookup: string,
   lookupBy: "memberNumber" | "nationalId",
   pageToken: string,
   status: ShareAccountStatus | "",
 ) {
-  "use cache: private";
-  cacheLife({stale: 30, revalidate: 60, expire: 300});
-  cacheTag("share-directory");
-
   if (lookup) {
     const result = await getShareAccount({
       branchId: SHARE_BRANCH_ID,
@@ -32,7 +30,10 @@ async function loadShareDirectory(
         ? {nationalId: lookup}
         : {memberNumber: Number(lookup)}),
     });
-    return {accounts: result.account ? [result.account] : [], nextPageToken: ""};
+    return {
+      accounts: result.account ? [result.account] : [],
+      nextPageToken: "",
+    };
   }
 
   const result = await listShareAccounts({
@@ -74,7 +75,7 @@ function sharesUrl(status: string, pageToken = "", trail: string[] = []) {
 }
 
 // ShareLoadError turns a service failure into a useful retry path without exposing backend details.
-function ShareLoadError({ error }: { error: unknown }) {
+function ShareLoadError({error}: {error: unknown}) {
   const reference = error instanceof GoApiError ? error.requestId : undefined;
   const status = error instanceof GoApiError ? error.status : 0;
   const messages = {
@@ -85,12 +86,20 @@ function ShareLoadError({ error }: { error: unknown }) {
     503: "The share service is unavailable. Please try again shortly.",
     504: "The share service took too long to respond. Please try again.",
   };
-  const message = messages[status as keyof typeof messages] ?? "The request failed. Please try again or contact support with the reference below.";
+  const message =
+    messages[status as keyof typeof messages] ??
+    "The request failed. Please try again or contact support with the reference below.";
   return (
     <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
-      <h2 className="text-lg font-semibold text-red-950">Share accounts could not be loaded</h2>
+      <h2 className="text-lg font-semibold text-red-950">
+        Share accounts could not be loaded
+      </h2>
       <p className="mt-2 text-sm text-red-700">{message}</p>
-      {reference ? <p className="mt-3 font-mono text-xs text-red-600">Reference: {reference}</p> : null}
+      {reference ? (
+        <p className="mt-3 font-mono text-xs text-red-600">
+          Reference: {reference}
+        </p>
+      ) : null}
       <Link
         className="mt-5 inline-flex h-10 items-center rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-800"
         href="/dashboard/shares"
@@ -109,7 +118,8 @@ export default async function SharesPage({
 }) {
   const query = await searchParams;
   const lookup = typeof query.lookup === "string" ? query.lookup.trim() : "";
-  const lookupBy = query.lookupBy === "nationalId" ? "nationalId" : "memberNumber";
+  const lookupBy =
+    query.lookupBy === "nationalId" ? "nationalId" : "memberNumber";
   const statusValue = typeof query.status === "string" ? query.status : "";
   const status = statuses.includes(statusValue as ShareAccountStatus)
     ? (statusValue as ShareAccountStatus)

@@ -11,6 +11,8 @@ import {STKContributionFlow} from "./stk-contribution-flow";
 
 // ContributionWorkspace keeps both workflows mounted so changing the method
 // does not discard an open cash flow or a saved M-Pesa request.
+
+// TODO-implement-lipa-na-mpesa workflow
 export function ContributionWorkspace() {
   const [method, setMethod] = useState("cash");
   const [stkLocked, setStkLocked] = useState(false);
@@ -38,6 +40,7 @@ export function ContributionWorkspace() {
           >
             Cash
           </ToggleGroupItem>
+
           <ToggleGroupItem value="mpesa" className="cursor-pointer">
             <Image
               src={
@@ -48,6 +51,13 @@ export function ContributionWorkspace() {
               height={50}
               className="mr-2"
             />
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            className="cursor-pointer"
+            value="lipa-na-mpesa"
+            disabled={stkLocked && method === "mpesa"}
+          >
+            Lipa na M-Pesa
           </ToggleGroupItem>
         </ToggleGroup>
       </Field>
@@ -61,6 +71,13 @@ export function ContributionWorkspace() {
         <div className="flex flex-col gap-6">
           <STKContributionFlow onLockChange={handleStkLock} />
           <DarajaRecovery active={method === "mpesa"} />
+        </div>
+      </div>
+      <div hidden={method !== "lipa-na-mpesa"}>
+        <div className="flex flex-col gap-6">
+          {/* <STKContributionFlow onLockChange={handleStkLock} /> */}
+          Lipa na mpesa queries come here
+          <DarajaRecovery active={method === "lipa-na-mpesa"} />
         </div>
       </div>
     </div>
